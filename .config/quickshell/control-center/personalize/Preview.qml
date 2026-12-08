@@ -24,8 +24,8 @@ Rectangle {
     }
     Shell.GlassText {
         anchors.centerIn: parent
-        visible: preview.entry?.kind === "distro"
-        text: "󰣇"
+        visible: preview.entry?.kind === "icon"
+        text: preview.entry?.icon ?? ""
         font.family: Shell.Theme.icons
         font.pixelSize: Math.min(parent.height * 0.65, 90)
         color: "#b8d8ee"

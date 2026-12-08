@@ -69,6 +69,19 @@ alias vim='nvim'
 fastfetch() {
   local src=$(grep -oPm1 '"source"\s*:\s*"\K[^"]+' ~/.config/fastfetch/config.jsonc)
   src=${src/#\~/$HOME}
+  # "random" e "adaptive" (opções do Win+W) viram um arquivo da pasta de ícones
+  local icons=~/.config/fastfetch/icons special=
+  case $src in
+    random)
+      special=1; local all=($icons/*(N)); src=${all[RANDOM % $#all + 1]} ;;
+    adaptive)
+      special=1; local cache=~/.cache/fastfetch-adaptive wall=~/.config/hypr/.current_wallpaper
+      # recalcula só quando o wallpaper ou a pasta de ícones mudar
+      if [[ ! -s $cache || $wall -nt $cache || $icons -nt $cache || ! -f $(<$cache) ]]; then
+        python3 ~/.config/quickshell/control-center/fastfetch_adaptive.py >/dev/null 2>&1
+      fi
+      [[ -s $cache ]] && src=$(<$cache) ;;
+  esac
   if [[ $TERM == xterm-kitty && $# -eq 0 && $src == *.gif && -f $src && -t 0 && -t 1 ]]; then
     # largura em colunas pela proporção da GIF; 44 = 22 linhas x 2 (célula do kitty ~2x mais alta que larga)
     local wh=(${(s: x :)$(file -b "$src" | grep -oPm1 '[0-9]+ x [0-9]+')})
@@ -81,6 +94,10 @@ fastfetch() {
     kitten icat --place ${cols}x22@1x$((row - 1)) "$src"
     printf '\e[%d;1H' $row
     command fastfetch --logo-type data-raw --logo "$(printf '%*s' $((cols + 2)) '')"
+  elif [[ -n $special ]]; then
+    # o config guarda "random"/"adaptive", que não é um arquivo: passa o logo direto
+    [[ $TERM == xterm-kitty && $# -eq 0 && -f $src ]] || src=auto
+    command fastfetch --logo "$src" "$@"
   else
     command fastfetch "$@"
   fi
