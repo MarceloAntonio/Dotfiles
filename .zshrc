@@ -64,6 +64,28 @@ fi
 alias reload='source ~/.zshrc && echo "zshrc recarregado ✓"'
 command -v codium &>/dev/null && alias code='codium'
 alias vim='nvim'
+# Logo escolhido no Win+W (logo.source do config). GIF: o kitty anima e o
+# fastfetch só escreve o texto ao lado. Com argumentos roda o fastfetch normal.
+fastfetch() {
+  local src=$(grep -oPm1 '"source"\s*:\s*"\K[^"]+' ~/.config/fastfetch/config.jsonc)
+  src=${src/#\~/$HOME}
+  if [[ $TERM == xterm-kitty && $# -eq 0 && $src == *.gif && -f $src && -t 0 && -t 1 ]]; then
+    # largura em colunas pela proporção da GIF; 44 = 22 linhas x 2 (célula do kitty ~2x mais alta que larga)
+    local wh=(${(s: x :)$(file -b "$src" | grep -oPm1 '[0-9]+ x [0-9]+')})
+    local cols=$(( 44 * wh[1] / wh[2] )); (( cols > 44 )) && cols=44; (( cols < 10 )) && cols=10
+    # abre espaço abaixo do prompt (rola se estiver no fim) e volta
+    printf '\n%.0s' {1..22}; printf '\e[22A'
+    # pergunta ao terminal em que linha o cursor está
+    local pos; printf '\e[6n'; read -rs -d R pos
+    local row=${${pos#*\[}%%;*}
+    kitten icat --place ${cols}x22@1x$((row - 1)) "$src"
+    printf '\e[%d;1H' $row
+    command fastfetch --logo-type data-raw --logo "$(printf '%*s' $((cols + 2)) '')"
+  else
+    command fastfetch "$@"
+  fi
+}
+alias ff='fastfetch'
 [[ $- == *i* ]] && fastfetch
 
 eval "$(starship init zsh)"
