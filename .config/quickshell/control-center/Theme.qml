@@ -7,7 +7,8 @@ Scope {
     id: theme
     property string mode: "light"
     readonly property bool dark: mode !== "light"
-    readonly property bool adaptive: mode === "wallpaper"
+    // "terminal" usa as cores do tema do kitty no lugar das do wallpaper
+    readonly property bool adaptive: mode === "wallpaper" || mode === "terminal"
     property color wallpaperAccent: "#b2c5e0"
     property color wallpaperTint: "#181e25"
     readonly property color accent: adaptive ? wallpaperAccent : "#ededed"
@@ -50,7 +51,7 @@ Scope {
     }
     Process { id: langWriter }
     function setMode(value) {
-        if (!["light", "dark", "wallpaper"].includes(value)) return;
+        if (!["light", "dark", "wallpaper", "terminal"].includes(value)) return;
         mode = value;
         writer.exec(["python", Quickshell.shellDir + "/theme-mode.py", value]);
     }
@@ -65,12 +66,14 @@ Scope {
         id: kittyUpdater
         running: true
         command: ["python", Quickshell.shellDir + "/kitty_adaptive.py", "--refresh"]
+        // o tema Adaptativo do kitty muda com o wallpaper; no modo terminal a interface acompanha
+        onExited: if (theme.mode === "terminal" && !reader.running) reader.running = true
     }
     FileView {
         path: Quickshell.env("HOME") + "/.config/hypr/.current_wallpaper"
         watchChanges: true
         onFileChanged: {
-            if (theme.adaptive && !reader.running && !writer.running) reader.running = true;
+            if (theme.mode === "wallpaper" && !reader.running && !writer.running) reader.running = true;
             if (!kittyUpdater.running) kittyUpdater.running = true;
         }
     }
@@ -78,6 +81,8 @@ Scope {
         target: "theme"
         function set(mode: string): void { theme.setMode(mode); }
         function status(): string { return theme.mode; }
+        // chamado ao trocar o tema do kitty no Win+W
+        function refresh(): void { if (theme.mode === "terminal" && !reader.running) reader.running = true; }
         function language(value: string): void { theme.setLanguage(value); }
     }
 }

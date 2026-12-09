@@ -11,7 +11,7 @@ ColumnLayout {
         GlassText { text: Theme.tr("Tema da interface", "Interface theme"); Layout.fillWidth: true }
         ActionButton { text: Theme.tr("Claro", "Light"); selected: Theme.mode === "light"; onClicked: Theme.setMode("light") }
         ActionButton { text: Theme.tr("Escuro", "Dark"); selected: Theme.mode === "dark"; onClicked: Theme.setMode("dark") }
-        ActionButton { text: Theme.tr("Adaptativo", "Adaptive"); selected: Theme.adaptive; onClicked: Theme.setMode("wallpaper") }
+        ActionButton { text: Theme.tr("Adaptativo", "Adaptive"); selected: Theme.mode === "wallpaper"; onClicked: Theme.setMode("wallpaper") }
     }
     RowLayout {
         Layout.fillWidth: true

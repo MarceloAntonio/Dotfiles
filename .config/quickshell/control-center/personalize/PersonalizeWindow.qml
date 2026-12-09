@@ -107,11 +107,14 @@ PanelWindow {
                         Layout.bottomMargin: 16
                     }
                     Shell.GlassText { text: Shell.Theme.tr("Tema da interface", "Interface theme"); color: Shell.Theme.muted; font.pixelSize: 12 }
-                    RowLayout {
+                    GridLayout {
                         Layout.fillWidth: true
+                        columns: 2
                         Shell.ActionButton { Layout.fillWidth: true; text: Shell.Theme.tr("Claro", "Light"); selected: Shell.Theme.mode === "light"; onClicked: Shell.Theme.setMode("light") }
                         Shell.ActionButton { Layout.fillWidth: true; text: Shell.Theme.tr("Escuro", "Dark"); selected: Shell.Theme.mode === "dark"; onClicked: Shell.Theme.setMode("dark") }
-        Shell.ActionButton { text: Shell.Theme.tr("Adaptativo", "Adaptive"); selected: Shell.Theme.adaptive; onClicked: Shell.Theme.setMode("wallpaper") }
+                        Shell.ActionButton { Layout.fillWidth: true; text: Shell.Theme.tr("Adaptativo", "Adaptive"); selected: Shell.Theme.mode === "wallpaper"; onClicked: Shell.Theme.setMode("wallpaper") }
+                        // mesmas cores do tema do kitty escolhido
+                        Shell.ActionButton { Layout.fillWidth: true; text: Shell.Theme.tr("Terminal", "Terminal"); selected: Shell.Theme.mode === "terminal"; onClicked: Shell.Theme.setMode("terminal") }
                     }
                     Repeater {
                         id: categoryButtons

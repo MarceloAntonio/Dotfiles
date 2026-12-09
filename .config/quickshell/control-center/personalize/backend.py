@@ -193,6 +193,8 @@ def apply(category, selection):
                 os.kill(int(pid), signal.SIGUSR1)
             except ProcessLookupError:
                 pass
+        # no modo "Terminal" a interface acompanha o tema do kitty
+        subprocess.run(["qs", "-c", "control-center", "ipc", "call", "theme", "refresh"], capture_output=True, timeout=5)
     elif category == "sddm":
         result = subprocess.run(["pkexec", "/usr/bin/python3", "-c", SDDM_CODE, selection], capture_output=True, text=True, timeout=180)
         if result.returncode in (126, 127):
