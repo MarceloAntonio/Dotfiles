@@ -69,7 +69,7 @@ alias vim='nvim'
 fastfetch() {
   local src=$(grep -oPm1 '"source"\s*:\s*"\K[^"]+' ~/.config/fastfetch/config.jsonc)
   src=${src/#\~/$HOME}
-  # "random" e "adaptive" (opções do Win+W) viram um arquivo da pasta de ícones
+  # "random", "adaptive" e "theme" (opções do Win+W) viram um arquivo da pasta de ícones
   local icons=~/.config/fastfetch/icons special=
   case $src in
     random)
@@ -81,6 +81,12 @@ fastfetch() {
         python3 ~/.config/quickshell/control-center/fastfetch_adaptive.py >/dev/null 2>&1
       fi
       [[ -s $cache ]] && src=$(<$cache) ;;
+    theme)
+      # sprite ligado ao tema do kitty em uso (linha "# fastfetch: arquivo.gif" no tema);
+      # tema sem sprite ligado (Catppuccin, Adaptativo...) cai no aleatório
+      special=1; local linked=$(grep -oPm1 '^#\s*fastfetch:\s*\K\S+' ~/.config/kitty/current-theme.conf 2>/dev/null)
+      if [[ -n $linked && -f $icons/$linked ]]; then src=$icons/$linked
+      else local all=($icons/*(N)); src=${all[RANDOM % $#all + 1]}; fi ;;
   esac
   if [[ $TERM == xterm-kitty && $# -eq 0 && $src == *.gif && -f $src && -t 0 && -t 1 ]]; then
     # largura em colunas pela proporção da GIF; 44 = 22 linhas x 2 (célula do kitty ~2x mais alta que larga)
@@ -95,7 +101,7 @@ fastfetch() {
     printf '\e[%d;1H' $row
     command fastfetch --logo-type data-raw --logo "$(printf '%*s' $((cols + 2)) '')"
   elif [[ -n $special ]]; then
-    # o config guarda "random"/"adaptive", que não é um arquivo: passa o logo direto
+    # o config guarda "random"/"adaptive"/"theme", que não é um arquivo: passa o logo direto
     [[ $TERM == xterm-kitty && $# -eq 0 && -f $src ]] || src=auto
     command fastfetch --logo "$src" "$@"
   else
