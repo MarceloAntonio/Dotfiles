@@ -45,6 +45,7 @@ O wallpaper padrão, `os-windows-7-arch-linux.jpg`, vem no repositório e é apl
 | Bloquear a sessão | `Super + L` |
 | Screenshot de área para o clipboard | `Super + Shift + S` |
 | Fechar janela / alternar flutuante | `Super + Q` / `Super + Z` |
+| Modo Mac (janelas livres, barrinhas e dock) | `Super + Shift + M` |
 | Ir para workspace / mover janela | `Super + 1…0` / `Super + Shift + 1…0` |
 
 Na barra, clique no relógio para abrir o calendário e na música para expandir o player. Clique direito nos números dos workspaces para ver a disposição das janelas. No volume, a roda do mouse ajusta em passos de 5%. O ícone da distro abre a busca de atalhos; clique direito abre os aplicativos no Rofi.
@@ -62,7 +63,7 @@ cd Dotfiles
 
 Execute como usuário normal: o instalador solicita `sudo` quando precisa instalar pacotes ou configurar serviços do sistema. Leia o [guia de instalação e migração](docs/migracao.md) antes de aplicar em uma sessão existente. O wallpaper padrão vem junto; a coleção completa fica no repositório separado [wallpapers_dotfile](https://github.com/MarceloAntonio/wallpapers_dotfile).
 
-O instalador usa pacotes do Arch e instala as configurações e comandos deste repositório. Waybar, SwayNC e Pulsar deixaram de fazer parte da interface. Hyprlock continua disponível como alternativa de bloqueio e fornece a política PAM usada pelo bloqueador novo.
+O instalador usa pacotes do Arch e instala as configurações e comandos deste repositório. Waybar, SwayNC e Pulsar deixaram de fazer parte da interface. Hyprlock continua disponível como alternativa de bloqueio, mas pode ser removido: o bloqueador usa a política PAM `login` do sistema.
 
 ## O que está incluído
 

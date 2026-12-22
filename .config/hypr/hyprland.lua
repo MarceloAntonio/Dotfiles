@@ -75,3 +75,6 @@ hl.device({
 	name = "epic-mouse-v1",
 	sensitivity = -0.5,
 })
+
+-- Por último: o modo Mac sobrepõe animações e alguns atalhos quando está ligado.
+require("configs.mac")

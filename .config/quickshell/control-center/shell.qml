@@ -2,10 +2,19 @@ import Quickshell
 import "personalize" as Personalize
 import "monitors" as Monitors
 import "bar" as DesktopBar
+import "mac" as Mac
 
 ShellRoot {
     readonly property var notificationService: Notifications
     DeviceWatcher {}
+    Variants {
+        model: Mac.MacState.enabled ? Quickshell.screens : []
+        delegate: Mac.MacLayer {
+            required property var modelData
+            screen: modelData
+            outputName: modelData.name
+        }
+    }
     Variants {
         model: Quickshell.screens
         delegate: Monitors.DisplayWindow {

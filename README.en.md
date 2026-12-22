@@ -45,6 +45,7 @@ The default wallpaper, `os-windows-7-arch-linux.jpg`, is included in the reposit
 | Lock the session | `Super + L` |
 | Area screenshot to clipboard | `Super + Shift + S` |
 | Close window / toggle floating | `Super + Q` / `Super + Z` |
+| Mac mode (free windows, title bars and dock) | `Super + Shift + M` |
 | Go to workspace / move window | `Super + 1…0` / `Super + Shift + 1…0` |
 
 On the bar, click the clock to open the calendar and the music widget to expand the player. Right-click the workspace numbers to see the window layout. On the volume control, the mouse wheel adjusts in 5% steps. The distro icon opens the shortcut search; right-click opens applications in Rofi.
@@ -62,7 +63,7 @@ cd Dotfiles
 
 Run as a regular user: the installer asks for `sudo` when it needs to install packages or configure system services. Read the [installation and migration guide](docs/migration.md) before applying it to an existing session. The default wallpaper comes with the repository; the full collection is in the separate repository [wallpapers_dotfile](https://github.com/MarceloAntonio/wallpapers_dotfile).
 
-The installer uses Arch packages and installs the configurations and commands from this repository. Waybar, SwayNC and Pulsar are no longer part of the interface. Hyprlock remains available as an alternative lock and provides the PAM policy used by the new locker.
+The installer uses Arch packages and installs the configurations and commands from this repository. Waybar, SwayNC and Pulsar are no longer part of the interface. Hyprlock remains available as an alternative lock but can be removed: the locker uses the system's `login` PAM policy.
 
 ## What's included
 

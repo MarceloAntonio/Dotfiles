@@ -69,6 +69,18 @@ Selecione uma tela no diagrama e arraste para posicionar à esquerda, direita, a
 
 **Testar alterações** aplica uma prévia. Clique em **Manter** para salvar ou **Reverter** para restaurar. Após 20 segundos sem confirmação, um processo independente reverte o layout, mesmo se a interface fechar. O editor não oferece espelhamento nem desligamento de saídas.
 
+## Modo Mac
+
+`Super + Shift + M`, ou o botão na Central, liga e desliga. Ligado, as janelas ficam livres, com barrinha de título e botões que seguem o tema, e cada monitor ganha um dock. Desligar devolve as janelas ao tiling.
+
+- Arraste pela barrinha. Soltar no topo maximiza; nas laterais, divide ao meio. As bordas redimensionam.
+- `Super + Q` fecha, `Super + H` minimiza para o dock e `Super + F` maximiza ou volta.
+- Com uma janela maximizada o dock desce; encoste o mouse na base da tela para trazê-lo.
+- No dock, o botão direito fixa ou solta um app e o do meio abre outra janela dele.
+- Firefox e apps do GNOME mantêm a própria barra.
+
+Se o Quickshell falhar: `python3 ~/.config/quickshell/control-center/mac/backend.py off`.
+
 ## Bloqueio
 
 `Super + L` e o botão Bloquear iniciam `rice-lock`. A tela mostra o wallpaper, data, relógio e bateria. Clique com o mouse ou comece a digitar para revelar o campo; apenas mover o mouse não ativa a senha. O campo vazio volta ao repouso após oito segundos sem autenticação ou erro pendente.

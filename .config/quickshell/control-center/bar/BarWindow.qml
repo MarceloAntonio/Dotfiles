@@ -6,6 +6,7 @@ import Quickshell.Networking
 import Quickshell.Services.UPower
 import ".." as Shell
 import "motion" as Motion
+import "../mac" as Mac
 
 PanelWindow {
     id: bar
@@ -99,7 +100,7 @@ PanelWindow {
         Pill {
             id: tasksPill
             property real chromeWidth: bar.windows.length > 0 ? 8 : 0
-            visible: taskStrip.implicitWidth > 0.05 || bar.windows.length > 0
+            visible: !Mac.MacState.enabled && (taskStrip.implicitWidth > 0.05 || bar.windows.length > 0)
             opacity: Math.min(1, width / 20)
             implicitWidth: Math.min(taskStrip.implicitWidth + chromeWidth, Math.max(0, bar.width / 2 - clockPill.width / 2 - archPill.width - workspacePill.width - 52))
             clip: true

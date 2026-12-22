@@ -11,10 +11,15 @@ Scope {
     readonly property bool adaptive: mode === "wallpaper" || mode === "terminal"
     property color wallpaperAccent: "#b2c5e0"
     property color wallpaperTint: "#181e25"
+    // botões das janelas no modo Mac: cores do kitty no modo terminal, senão as do Mac
+    property var terminalTraffic: null
+    readonly property var traffic: mode === "terminal" && terminalTraffic ? terminalTraffic
+        : mode === "wallpaper" ? ["#ff5f57", "#febc2e", "#28c840"].map(c => Qt.tint(c, glass(wallpaperAccent, 0.4))) : ["#ff5f57", "#febc2e", "#28c840"]
+    readonly property color titleBar: adaptive ? glass(wallpaperTint, 0.78) : dark ? "#c7121924" : "#66ffffff"
     readonly property color accent: adaptive ? wallpaperAccent : "#ededed"
     function glass(color, alpha) { return Qt.rgba(color.r, color.g, color.b, alpha); }
     function receive(text) {
-        try { const data = JSON.parse(text); mode = data.mode; wallpaperAccent = data.accent; wallpaperTint = data.tint; } catch(e) { console.warn("Tema: resposta inválida"); }
+        try { const data = JSON.parse(text); mode = data.mode; wallpaperAccent = data.accent; wallpaperTint = data.tint; terminalTraffic = data.traffic ?? null; } catch(e) { console.warn("Tema: resposta inválida"); }
     }
     readonly property color background: adaptive ? glass(wallpaperTint, 0.33) : dark ? "#54121924" : "#0fffffff"
     readonly property color barBackground: adaptive ? glass(wallpaperTint, 0.33) : dark ? "#54121924" : "#0fffffff"

@@ -23,6 +23,7 @@ bind(mod .. " + Q", hl.dsp.window.close(), tr("Fechar janela", "Close window"))
 bind(mod .. " + Z", hl.dsp.window.float(), tr("Alternar flutuante", "Toggle floating"))
 bind(mod .. " + F", hl.dsp.window.fullscreen_state({ internal = 1, client = -1 }), tr("Tela cheia", "Fullscreen"))
 bind(mod .. " + M", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), tr("Alternar tela cheia", "Toggle fullscreen"))
+bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd('test "$(qs -c control-center ipc call mac toggle)" = ok || python3 ~/.config/quickshell/control-center/mac/backend.py toggle'), tr("Modo Mac", "Mac mode"))
 bind(mod .. " + P", hl.dsp.window.pseudo(), "Pseudo tiling")
 bind(mod .. " + J", hl.dsp.layout("togglesplit"), tr("Alternar divisão", "Toggle split"))
 for _, dir in ipairs({ "left", "right", "up", "down" }) do

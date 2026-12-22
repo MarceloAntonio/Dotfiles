@@ -69,6 +69,18 @@ Select a screen in the diagram and drag it to position it to the left, right, ab
 
 **Test changes** applies a preview. Click **Keep** to save or **Revert** to restore. After 20 seconds without confirmation, an independent process reverts the layout, even if the interface closes. The editor does not offer mirroring or turning outputs off.
 
+## Mac mode
+
+`Super + Shift + M`, or the button in the control center, turns it on and off. When on, windows float freely with title bars and buttons that follow the theme, and each monitor gets a dock. Turning it off returns the windows to tiling.
+
+- Drag by the title bar. Dropping at the top maximizes; at the sides, splits in half. The edges resize.
+- `Super + Q` closes, `Super + H` minimizes to the dock and `Super + F` maximizes or restores.
+- With a maximized window the dock slides away; touch the bottom of the screen to bring it back.
+- In the dock, right click pins or unpins an app and middle click opens another window of it.
+- Firefox and GNOME apps keep their own title bar.
+
+If Quickshell fails: `python3 ~/.config/quickshell/control-center/mac/backend.py off`.
+
 ## Lock
 
 `Super + L` and the Lock button start `rice-lock`. The screen shows the wallpaper, date, clock and battery. Click with the mouse or start typing to reveal the field; moving the mouse alone does not activate it. The empty field returns to rest after eight seconds without authentication or a pending error.

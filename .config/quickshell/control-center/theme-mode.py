@@ -25,6 +25,7 @@ if mode == "wallpaper":
             saved["wallpaper"] = signature
     except (OSError, ValueError): pass
 tint = None
+traffic = None  # cores dos botões do modo Mac
 if mode == "terminal":
     # cores do tema do kitty em uso: destaque = borda ativa (ou cursor), fundo = background
     try:
@@ -33,6 +34,8 @@ if mode == "terminal":
         pick = lambda *keys: next((kitty[k].strip() for k in keys if kitty.get(k, "").strip().startswith("#")), None)
         accent = pick("active_border_color", "cursor") or accent
         tint = pick("background")
+        lights = [pick("color1"), pick("color3"), pick("color2")]
+        traffic = lights if all(lights) else None
     except OSError: pass
 r,g,b = (int(accent[i:i+2],16) for i in (1,3,5))
 tint = tint or "#" + "".join(f"{round(c*.15):02x}" for c in (r,g,b))
@@ -44,4 +47,4 @@ bg = f"rgba({tr},{tg},{tb},0.33)" if mode in ("wallpaper", "terminal") else "rgb
 border = "transparent" if mode != "light" else "rgba(255,255,255,0.10)"
 selected = f"rgba({r},{g},{b},0.25)" if mode in ("wallpaper", "terminal") else "rgba(255,255,255,0.12)"
 (home / ".config/rofi/themes/shell-palette.rasi").write_text("* { glass-bg: "+bg+"; glass-bg-element: rgba(255,255,255,0.04); glass-bg-hover: "+selected+"; glass-bg-selected: "+selected+"; glass-border: "+border+"; glass-border-hover: "+border+"; text-primary: #FFFFFF; text-muted: rgba(255,255,255,0.60); }\n")
-print(json.dumps(dict(mode=mode,accent=accent,tint=tint)))
+print(json.dumps(dict(mode=mode,accent=accent,tint=tint,traffic=traffic)))

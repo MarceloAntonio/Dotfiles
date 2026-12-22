@@ -1,5 +1,6 @@
 import QtQuick
 import "monitors" as Monitors
+import "mac" as Mac
 import QtQuick.Layouts
 import Quickshell.Networking
 import Quickshell.Services.UPower
@@ -12,6 +13,11 @@ ColumnLayout {
         ActionButton { text: Theme.tr("Claro", "Light"); selected: Theme.mode === "light"; onClicked: Theme.setMode("light") }
         ActionButton { text: Theme.tr("Escuro", "Dark"); selected: Theme.mode === "dark"; onClicked: Theme.setMode("dark") }
         ActionButton { text: Theme.tr("Adaptativo", "Adaptive"); selected: Theme.mode === "wallpaper"; onClicked: Theme.setMode("wallpaper") }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        GlassText { text: Theme.tr("Modo Mac  ·  Super + Shift + M", "Mac mode  ·  Super + Shift + M"); Layout.fillWidth: true }
+        ActionButton { text: Mac.MacState.enabled ? Theme.tr("Ligado", "On") : Theme.tr("Desligado", "Off"); selected: Mac.MacState.enabled; onClicked: Mac.MacState.toggle() }
     }
     RowLayout {
         Layout.fillWidth: true

@@ -1,0 +1,10 @@
+module MacMode
+singleton MacState 1.0 MacState.qml
+MacLayer 1.0 MacLayer.qml
+Actor 1.0 Actor.qml
+ActorView 1.0 ActorView.qml
+Genie 1.0 Genie.qml
+Corners 1.0 Corners.qml
+TrafficLight 1.0 TrafficLight.qml
+TitleBar 1.0 TitleBar.qml
+Dock 1.0 Dock.qml
