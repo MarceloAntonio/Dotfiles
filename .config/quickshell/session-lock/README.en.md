@@ -3,7 +3,7 @@
 [Português](README.md) · **English**
 
 A process independent of the bar, using `WlSessionLock` and PAM authentication
-through the installed Hyprlock policy. The password is never sent in arguments
+through the system's `login` policy. The password is never sent in arguments
 or written to files. Only PAM success releases the session.
 
 `rice-lock` opens the locker; `rice-lock --preview` opens only the visual preview.

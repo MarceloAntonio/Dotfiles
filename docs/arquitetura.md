@@ -84,7 +84,7 @@ Reiniciar esse processo limpa o histórico de notificações. Recarregar arquivo
 
 ## Bloqueio e suspensão
 
-O controlador libera o bloqueio somente após `PamResult.Success`. A senha não é passada por linha de comando, arquivo ou log. A política usada é `/etc/pam.d/hyprlock`; as regras de senha e os limites de tentativas continuam pertencendo ao PAM do sistema. O IPC expõe o estado, sem oferecer comando de desbloqueio.
+O controlador libera o bloqueio somente após `PamResult.Success`. A senha não é passada por linha de comando, arquivo ou log. A política usada é `/etc/pam.d/login`, que não depende de pacote opcional; as regras de senha e os limites de tentativas continuam pertencendo ao PAM do sistema. O IPC expõe o estado, sem oferecer comando de desbloqueio.
 
 O compositor cobre todos os monitores pelo protocolo de bloqueio. Se o cliente morrer, a sessão permanece bloqueada. Não mate o processo enquanto estiver bloqueado; uma falha nessa situação exige recuperação pela sessão/compositor ou por TTY. O launcher tenta o Hyprlock quando o processo termina com erro, mas isso não é garantia de recuperação de um lock já adquirido.
 

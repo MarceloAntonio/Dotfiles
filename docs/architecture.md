@@ -84,7 +84,7 @@ Restarting this process clears the notification history. Reloading QML files doe
 
 ## Lock and suspend
 
-The controller releases the lock only after `PamResult.Success`. The password is never passed on the command line, in a file or in a log. The policy used is `/etc/pam.d/hyprlock`; password rules and attempt limits remain the responsibility of the system's PAM. The IPC exposes the state, without offering an unlock command.
+The controller releases the lock only after `PamResult.Success`. The password is never passed on the command line, in a file or in a log. The policy used is `/etc/pam.d/login`, which does not depend on any optional package; password rules and attempt limits remain the responsibility of the system's PAM. The IPC exposes the state, without offering an unlock command.
 
 The compositor covers all monitors through the session lock protocol. If the client dies, the session stays locked. Do not kill the process while locked; a failure in this situation requires recovery through the session/compositor or a TTY. The launcher tries Hyprlock when the process exits with an error, but this does not guarantee recovery of a lock that has already been acquired.
 

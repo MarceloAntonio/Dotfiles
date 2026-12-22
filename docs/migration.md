@@ -55,7 +55,7 @@ The installer no longer installs Waybar, SwayNC and Pulsar, but it does not remo
 
 The bar and the panels now belong to Quickshell. The customization shortcut is `Super + W`; `Super + T` was removed because it did the same thing. It opens the QML interface instead of the old Rofi selectors. Rofi remains for applications and the clipboard.
 
-The lock now goes through the `rice-lock` command, which opens an independent Quickshell configuration and authenticates through the `hyprlock` PAM service. Hyprlock remains installed, with an alternative configuration available. The `rice-lock-bridge` service integrates lock and suspend requests with the logind session.
+The lock now goes through the `rice-lock` command, which opens an independent Quickshell configuration and authenticates through the `login` PAM service. Hyprlock remains installed, with an alternative configuration available. The `rice-lock-bridge` service integrates lock and suspend requests with the logind session.
 
 When the installation finishes, close and reopen the Hyprland session so the components start with the new environment variables. In a session that is already open, check that no old Waybar/Pulsar is still running and that SwayNC is not competing with Quickshell for `org.freedesktop.Notifications`. Stop only the legacy components you identify; do not terminate a locker while the session is locked.
 

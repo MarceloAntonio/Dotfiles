@@ -164,7 +164,7 @@ if $INSTALL_WALLPAPERS; then step 'Baixando wallpapers' install_wallpapers; fi
 step 'Preparando wallpaper e paletas do usuário' python "$DOTFILES_DIR/scripts/prepare-user-config.py" --initialize
 step 'Registrando o seletor de personalização Quickshell' bash "$DOTFILES_DIR/scripts/install-theme-changer.sh"
 step 'Aplicando preferências de aparência' configure_appearance
-[[ -r /etc/pam.d/hyprlock ]] || { printf 'A política PAM /etc/pam.d/hyprlock não foi instalada.\n' >&2; exit 1; }
+[[ -r /etc/pam.d/login ]] || { printf 'A política PAM /etc/pam.d/login não existe.\n' >&2; exit 1; }
 step 'Habilitando locales pt_BR e en_US (padrão: inglês)' configure_locales
 step 'Habilitando serviços' configure_services
 if $INSTALL_SDDM; then step 'Instalando SDDM Astronaut' bash "$DOTFILES_DIR/scripts/sddm-setup.sh"; fi

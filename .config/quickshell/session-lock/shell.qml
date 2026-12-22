@@ -37,7 +37,7 @@ ShellRoot {
     }
     PamContext {
         id: pam
-        config: "hyprlock"
+        config: "login"   // do pambase/util-linux; não depende de nenhum pacote opcional
         onPamMessage: {
             if (responseRequired && root.firstResponse && !responseVisible) {
                 const value = root.pending;
