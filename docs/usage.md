@@ -71,13 +71,18 @@ Select a screen in the diagram and drag it to position it to the left, right, ab
 
 ## Mac mode
 
+> In development: expect rough edges and changes.
+
 `Super + Shift + M`, or the button in the control center, turns it on and off. When on, windows float freely with title bars and buttons that follow the theme, and each monitor gets a dock. Turning it off returns the windows to tiling.
 
 - Drag by the title bar. Dropping at the top maximizes; at the sides, splits in half. The edges resize.
 - `Super + Q` closes, `Super + H` minimizes to the dock and `Super + F` maximizes or restores.
+- `Super + Tab` opens Mission Control: the windows spread out, with the workspaces on top.
+- `Super + D` shows the desktop: it minimizes everything in view on all monitors, and pressing it again brings those windows back.
+- Right click on the green button opens the window full screen in its own workspace.
 - With a maximized window the dock slides away; touch the bottom of the screen to bring it back.
 - In the dock, right click pins or unpins an app and middle click opens another window of it.
-- Firefox and GNOME apps keep their own title bar.
+- Firefox and GNOME apps keep their own title bar; the green button and double click maximize them too.
 
 If Quickshell fails: `python3 ~/.config/quickshell/control-center/mac/backend.py off`.
 

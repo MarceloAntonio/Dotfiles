@@ -58,6 +58,16 @@ check("e trazer de volta", c["monitor"] == 0 and geo(two) == g, (c["monitor"], c
 ipc("press", two, g[0] + 300, g[1] - 15, "-"); time.sleep(.2); ipc("motion", 1600, 500); time.sleep(.3); ipc("drop"); settle()
 check("soltar entre os dois monitores fica onde soltou", geo(two) == (1300, 515, *g[2:]), geo(two))
 check("visíveis no fim", opacity(one) == opacity(two) == "1")
+spot = geo(two)
+ipc("key", "mission"); time.sleep(.6); check("Mission Control abre", status()["mission"])
+ipc("send", one, 8); time.sleep(.3); check("mandar para outro workspace", get(one)["workspace"]["name"] == "8" and status()["mission"], get(one)["workspace"])
+ipc("send", one, 7); time.sleep(.3)
+ipc("act", one, "choose"); time.sleep(.6); check("escolher janela foca e fecha", not status()["mission"] and get(one)["focusHistoryID"] == 0, get(one)["focusHistoryID"])
+ipc("key", "mission"); time.sleep(.6); ipc("open", 8); time.sleep(1)  # o Hyprland refocava a última janela e desfazia a troca
+now = next(m["activeWorkspace"]["name"] for m in json.loads(out("hyprctl", "monitors", "-j")) if m["name"] == "eDP-1"); check("trocar de workspace pelo Mission Control", now == "8" and not status()["mission"], now)
+ipc("open", 7); time.sleep(.3)
+ipc("act", two, "space"); time.sleep(1.2); c = get(two); check("tela cheia em espaço próprio", c["fullscreen"] == 2 and c["workspace"]["name"] not in ("7", "1", "2"), (c["fullscreen"], c["workspace"]["name"]))
+ipc("act", two, "space"); time.sleep(1.2); c = get(two); check("sair volta para o lugar", c["workspace"]["name"] == "7" and geo(two) == spot and not status()["spaces"], (c["workspace"]["name"], spot, geo(two)))
 if "--keep" not in sys.argv:
     for a in (one, two): ipc("act", a, "close")
     time.sleep(1); check("fechar", not clients())

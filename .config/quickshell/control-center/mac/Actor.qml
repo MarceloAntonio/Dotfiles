@@ -6,13 +6,13 @@ QtObject {
     property var win                     // {a, x, y, w, h, t, bar}
     property var source
     property int title: win.bar ? 30 : 0
-    property real slow: 1
     property real gx: win.x
     property real gy: win.y
     property real gw: win.w
     property real gh: win.h
     // seguindo o cursor: frac é o ponto da largura em que a janela foi pega
     property bool follow: false
+    property bool roams: false           // arrastada pelo mouse: pode cruzar para o outro monitor
     property real cx: 0
     property real cy: 0
     property real frac: 0
@@ -31,10 +31,10 @@ QtObject {
     readonly property real h: Math.round(gh)
     function captured() { if (!ready && !failed) first.start(); }
     function to(g, ms) {
-        for (const [a, v] of [[a1, g.x], [a2, g.y], [a3, g.w], [a4, g.h]]) { a.to = v; a.duration = ms * slow; }
+        for (const [a, v] of [[a1, g.x], [a2, g.y], [a3, g.w], [a4, g.h]]) { a.to = v; a.duration = ms; }
         move.restart();
     }
-    function shrink(w, h, ms) { s1.to = w; s2.to = h; s1.duration = s2.duration = ms * slow; size.restart(); }
+    function shrink(w, h, ms) { s1.to = w; s2.to = h; s1.duration = s2.duration = ms; size.restart(); }
     function open() { shown = true; pop.restart(); }
     function freeze() { size.stop(); const p = {x: x, y: y}; follow = false; gx = p.x; gy = p.y; }
     property var first: Timer { interval: 20; onTriggered: if (!c.failed && !c.ready) { c.ready = true; c.prepared(); } }
@@ -52,7 +52,7 @@ QtObject {
     }
     property var pop: ParallelAnimation {
         onFinished: c.arrived()
-        NumberAnimation { target: c; property: "zoom"; from: 0.78; to: 1; duration: 260 * c.slow; easing.type: Easing.OutCubic }
-        NumberAnimation { target: c; property: "fade"; from: 0; to: 1; duration: 170 * c.slow }
+        NumberAnimation { target: c; property: "zoom"; from: 0.78; to: 1; duration: 260; easing.type: Easing.OutCubic }
+        NumberAnimation { target: c; property: "fade"; from: 0; to: 1; duration: 170 }
     }
 }

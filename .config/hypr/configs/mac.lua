@@ -69,9 +69,15 @@ if not Mac.enabled then return end
 
 local function ipc(call) return "qs -c control-center ipc call mac " .. call end
 
+-- O vidro usa o desfoque já pronto do wallpaper, como nas janelas em tiling. Ao vivo, o Hyprland refaz a tela inteira a cada
+-- quadro (a camada do Quickshell cobre o monitor) e a GPU não sustenta 144 Hz.
+hl.config({ decoration = { blur = { xray = true } } })
+hl.layer_rule({ name = "mac-xray", match = { namespace = "^qs-(mac|bar)$" }, xray = true })
+
 hl.animation({ leaf = "windowsIn", enabled = false })
 hl.animation({ leaf = "windowsOut", enabled = false })
 hl.animation({ leaf = "windowsMove", enabled = false })
+for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do hl.animation({ leaf = leaf, enabled = false }) end -- o Quickshell desliza as áreas com as barrinhas
 
 hl.on("window.open", function(w)
   if not w or w.class == "" or w.fullscreen ~= 0 and w.fullscreen ~= nil then return end
@@ -96,6 +102,27 @@ hl.on("window.minimize", function(w, wanted)
   if w and wanted ~= false then hl.exec_cmd(ipc("minimize " .. w.address)) end
 end)
 
+-- Apps com barra própria (Firefox, Arquivos): o botão verde e o duplo clique pedem para maximizar. windowrules.lua ignora
+-- esse pedido em todos os apps; aqui ele passa só nestes, é desfeito na hora e o Quickshell maximiza entre a barra e o dock.
+local csd, names = {}, {}
+for c in (state:match('"csd"%s*:%s*%[(.-)%]') or ""):gmatch('"([^"]+)"') do
+  csd[c:lower()] = true
+  names[#names + 1] = (c:gsub("%.", "\\."))
+end
+if #names > 0 then
+  hl.window_rule({ name = "suppress-maximize-events", match = { class = "negative:(?i)^(" .. table.concat(names, "|") .. ")$" }, suppress_event = "maximize" })
+end
+hl.on("window.fullscreen", function(w)
+  if not w or w.fullscreen ~= 1 or not csd[(w.class or ""):lower()] then return end
+  local a = w.address
+  hl.timer(function() -- fora do evento: o Hyprland ainda está no meio da troca
+    if not hl.get_window(sel(a)) then return end
+    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0, window = sel(a) }))
+    hl.dispatch(hl.dsp.event("mac max " .. a))
+  end, { timeout = 1, type = "oneshot" })
+end)
+hl.bind("SUPER + D", hl.dsp.event("mac desktop"), { desc = "Mostrar a mesa" })
+
 -- Com reserva nativa para quando o Quickshell não responder.
 local function rebind(keys, call, native, desc)
   pcall(hl.unbind, keys)
@@ -104,3 +131,65 @@ end
 rebind("SUPER + Q", "key close", "hl.dsp.window.close()", "Fechar janela")
 rebind("SUPER + F", "key zoom", 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })', "Maximizar janela")
 rebind("SUPER + H", "key minimize", "hl.dsp.no_op()", "Minimizar janela")
+-- Troca de área: avisa por evento, na hora. Abrir um `qs ipc` por tecla custava uns 40 ms antes de qualquer movimento.
+-- O Quickshell confirma em Mac.ack; sem resposta, troca pelo Hyprland (repetir a troca não faz mal).
+Mac.ack = 0
+local asked = 0
+local function travel(keys, where, workspace, desc)
+  pcall(hl.unbind, keys)
+  hl.bind(keys, function()
+    asked = asked + 1
+    local n = asked
+    hl.dispatch(hl.dsp.event("mac " .. n .. " " .. where))
+    hl.timer(function() if Mac.ack < n then hl.dispatch(hl.dsp.focus({ workspace = workspace })) end end, { timeout = 300, type = "oneshot" })
+  end, { desc = desc })
+end
+for i = 1, 10 do travel("SUPER + " .. i % 10, i, i, i == 1 and "Ir para workspace" or nil) end
+travel("SUPER + mouse_down", "next", "e+1", "Trocar workspace")
+travel("SUPER + mouse_up", "prev", "e-1")
+rebind("SUPER + Tab", "key mission", "hl.dsp.no_op()", "Mission Control")
+
+-- Apps com barra própria (Firefox, Arquivos) são arrastados pelo Hyprland, que não avisa. Ao apertar o botão guarda onde
+-- a janela está; se ela andar sem mudar de tamanho, é arraste: o Quickshell mostra a prévia e, ao soltar, encaixa.
+local held, watch
+local serial = os.time() -- só cresce, mesmo depois de um reload
+local function geometry(w) return { x = w.at.x, y = w.at.y, w = w.size.x, h = w.size.y } end
+local function dragged()
+  local w = held and hl.get_window(sel(held.a))
+  if not w or not w.floating then return nil end
+  local g = geometry(w)
+  if g.w ~= held.w or g.h ~= held.h or (g.x == held.x and g.y == held.y) then return nil end
+  return g
+end
+local function letGo()
+  if watch then watch:set_enabled(false) end
+  watch = nil
+end
+hl.bind("mouse:272", function()
+  letGo()
+  local w = hl.get_active_window()
+  held = nil
+  if not w or not w.floating then return end
+  held = geometry(w)
+  held.a = w.address
+  watch = hl.timer(function()
+    if dragged() then
+      letGo()
+      serial = serial + 1
+      held.serial = serial
+      hl.exec_cmd(ipc("carry " .. held.a .. " " .. serial))
+    end
+  end, { timeout = 40, type = "repeat" })
+end, { non_consuming = true, transparent = true })
+hl.bind("mouse:272", function()
+  letGo()
+  local g, c = dragged(), hl.get_cursor_pos()
+  if held and held.serial then g = g or held end -- a prévia foi aberta: avisa sempre, para ela fechar
+  if g and c then
+    if not held.serial then serial = serial + 1 end
+    local n = {}
+    for i, v in ipairs({ c.x, c.y, held.x, held.y, g.x, g.y }) do n[i] = math.floor(v + .5) end
+    hl.exec_cmd(ipc("dropped " .. held.a .. " " .. (held.serial or serial) .. " " .. table.concat(n, " ")))
+  end
+  held = nil
+end, { release = true, non_consuming = true, transparent = true })

@@ -9,7 +9,12 @@ Item {
     property var source
     property int r: 10
     ScreencopyView { id: cap; anchors.fill: parent; captureSource: c.source; live: false }
-    Timer { interval: 400; running: c.visible; repeat: true; onTriggered: cap.captureFrame() }
+    // Pedir a imagem de uma janela no instante em que ela fecha derruba o cliente (Hyprland 0.57: "invalid object").
+    // Por isso captura pouco: quando o tamanho muda e, fora isso, a cada 2 s.
+    Timer { interval: 2000; running: c.visible && !!c.source; repeat: true; onTriggered: cap.captureFrame() }
+    Timer { id: soon; interval: 80; onTriggered: if (c.source) cap.captureFrame() }
+    onWidthChanged: soon.restart()
+    onHeightChanged: soon.restart()
     Repeater {
         model: 2
         Item {

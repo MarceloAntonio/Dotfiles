@@ -71,13 +71,18 @@ Selecione uma tela no diagrama e arraste para posicionar à esquerda, direita, a
 
 ## Modo Mac
 
+> Em desenvolvimento: pode ter falhas e mudar.
+
 `Super + Shift + M`, ou o botão na Central, liga e desliga. Ligado, as janelas ficam livres, com barrinha de título e botões que seguem o tema, e cada monitor ganha um dock. Desligar devolve as janelas ao tiling.
 
 - Arraste pela barrinha. Soltar no topo maximiza; nas laterais, divide ao meio. As bordas redimensionam.
 - `Super + Q` fecha, `Super + H` minimiza para o dock e `Super + F` maximiza ou volta.
+- `Super + Tab` abre o Mission Control: as janelas se espalham, com os workspaces em cima.
+- `Super + D` mostra a mesa: minimiza tudo o que está à vista em todos os monitores, e apertar de novo traz essas janelas de volta.
+- O botão direito no botão verde abre a janela em tela cheia, em um workspace próprio.
 - Com uma janela maximizada o dock desce; encoste o mouse na base da tela para trazê-lo.
 - No dock, o botão direito fixa ou solta um app e o do meio abre outra janela dele.
-- Firefox e apps do GNOME mantêm a própria barra.
+- Firefox e apps do GNOME mantêm a própria barra; o botão verde e o duplo clique também os maximizam.
 
 Se o Quickshell falhar: `python3 ~/.config/quickshell/control-center/mac/backend.py off`.
 

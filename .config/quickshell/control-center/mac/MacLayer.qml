@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "Geometry.js" as Geometry
 
 // Tudo que o modo Mac desenha num monitor. A camada cobre a tela, mas só recebe cliques nas barrinhas, bordas e dock.
@@ -9,7 +10,11 @@ PanelWindow {
     id: deck   // não chamar de "layer": todo Item tem uma propriedade com esse nome
     required property string outputName
     readonly property var area: MacState.screenOf(outputName) ?? ({x: 0, y: 0, w: width, h: height, ws: ""})
-    readonly property var windows: MacState.windowsOn(outputName)
+    property var windows: []
+    // durante a corrida da troca de área as barrinhas por baixo esperam: remontá-las custa uns 30 ms e apareceria como engasgo
+    // e só reage quando algo deste monitor muda: a lista chega nova a cada movimento de qualquer janela
+    readonly property var latest: mission.rushing ? windows : MacState.windowsOn(outputName)
+    onLatestChanged: if (JSON.stringify(latest) !== JSON.stringify(windows)) windows = latest
     readonly property bool covered: MacState.all.some(w => w.fs === 2 && w.ws === area.ws)
     readonly property bool tucked: windows.some(w => w.ws === area.ws && Geometry.fills(area, w))
     readonly property real dockDrop: dock.drop
@@ -19,20 +24,25 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "qs-mac"
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // sobre uma janela em tela cheia só a camada Overlay aparece
+    WlrLayershell.layer: mission.whole && mission.active ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.keyboardFocus: MacState.missionKeys && Hyprland.focusedMonitor?.name === outputName ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     Component.onCompleted: MacState.layers = MacState.put(MacState.layers, outputName, deck)
     Component.onDestruction: if (MacState.layers[outputName] === deck) MacState.layers = MacState.put(MacState.layers, outputName, undefined)
 
     Component { id: genieC; Genie {} }
     function photograph(w, source) {
-        return genieC.createObject(stage, {w: Object.assign({}, w, {x: w.x - area.x, y: w.y - area.y}), source: source, bh: w.bar ? Geometry.TITLE : 0, slow: MacState.slow, goal: nextGoal()});
+        return genieC.createObject(stage, {w: Object.assign({}, w, {x: w.x - area.x, y: w.y - area.y}), source: source, bh: w.bar ? Geometry.TITLE : 0, goal: nextGoal()});
     }
     function nextGoal() { return Qt.point(dock.nextCenter(), height - 60); }
     function goalOf(key) { return Qt.point(dock.centerOf(key), height - 60); }
 
-    mask: Region { regions: [...edgeMasks.instances, ...barMasks.instances, dockHit] }
-    BackgroundEffect.blurRegion: Region { regions: [...barGlass.instances, ...actorGlass.instances, dockGlass] }
+    mask: Region { y: mission.y; width: mission.active ? deck.width : 0; height: mission.active ? mission.height : 0; regions: [...edgeMasks.instances, ...barMasks.instances, dockHit, menuHit] }
+    // o recorte final é obrigatório: com a região toda fora da tela (dock recolhido, peça no outro monitor) o Hyprland desfoca a tela inteira
+    BackgroundEffect.blurRegion: Region { regions: [...barGlass.instances, ...actorGlass.instances, dockGlass, menuGlass, screenClip] }
+    Region { id: screenClip; intersection: Intersection.Intersect; width: deck.width; height: deck.height }
+    Region { id: menuHit; x: dock.menu.x; y: deck.height - dock.height + dock.menu.y; width: dock.visible && dock.menu.open ? dock.menu.width : 0; height: dock.menu.height }
+    Region { id: menuGlass; x: menuHit.x; y: menuHit.y; width: menuHit.width; height: menuHit.height; radius: 11 }
     Region { id: dockHit; x: dock.visible ? dock.pl : 0; y: deck.height - dock.hitArea.height; width: dock.visible ? dock.pr - dock.pl : 0; height: dock.hitArea.height }
     Region { id: dockGlass; x: dock.visible ? dock.pl : 0; y: deck.height - 70 + dock.drop; width: dock.visible ? dock.pr - dock.pl : 0; height: 64; radius: 18 }
     Variants {
@@ -94,7 +104,7 @@ PanelWindow {
             clip: true
             x: (f?.r.x ?? 0) - deck.area.x; y: (f?.r.y ?? 0) - deck.area.y; width: f?.r.w ?? 0; height: f?.r.h ?? 0
             Corners { x: (piece.w?.x ?? 0) - deck.area.x - piece.x; y: (piece.w?.y ?? 0) - deck.area.y - piece.y; width: piece.w?.w ?? 0; height: piece.w?.h ?? 0
-                source: MacState.handle(piece.address); opacity: piece.w?.f === 0 ? 1 : 0.95 }
+                source: MacState.closing[piece.address] ? null : MacState.handle(piece.address); opacity: piece.w?.f === 0 ? 1 : 0.95 }
             TitleBar {
                 x: (piece.w?.x ?? 0) - deck.area.x - piece.x; y: (piece.w?.y ?? 0) - deck.area.y - Geometry.TITLE - piece.y; width: piece.w?.w ?? 0
                 text: piece.w?.t ?? ""; focused: piece.w?.f === 0
@@ -107,10 +117,11 @@ PanelWindow {
         Loader {
             id: slot
             required property var modelData
-            // existe nos dois monitores desde o começo, para a imagem já estar pronta ao cruzar a divisa; só o que a peça toca captura ao vivo
-            active: !!modelData
-            sourceComponent: Component { ActorView { actor: slot.modelData; originX: deck.area.x; originY: deck.area.y
-                near: x < deck.area.w + 80 && x + width > -80 && y < deck.area.h + 80 && y + height > -80 } }
+            readonly property bool near: !!modelData && modelData.x < deck.area.x + deck.area.w + 80 && modelData.x + modelData.w > deck.area.x - 80
+            // no arraste existe nos dois monitores desde o começo, para a imagem já estar pronta ao cruzar a divisa. Fora isso só
+            // onde a peça está: qualquer mudança no outro monitor o faz redesenhar a tela inteira a cada quadro
+            active: near || (modelData?.roams ?? false)
+            sourceComponent: Component { ActorView { actor: slot.modelData; originX: deck.area.x; originY: deck.area.y; near: slot.near } }
         }
     }
     // uma área só: o arraste sobrevive à troca dos recortes
@@ -118,6 +129,7 @@ PanelWindow {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         function gx(e) { return e.x + deck.area.x; }
         function gy(e) { return e.y + deck.area.y; }
         property string edge: ""
@@ -127,6 +139,7 @@ PanelWindow {
             const x = gx(e), y = gy(e), w = Geometry.hit(deck.frags, x, y);
             if (w) {
                 const k = Geometry.light(w, x);
+                if (e.button === Qt.RightButton) { if (k === 2) MacState.ownSpace(w); return; }
                 if (k === 0) MacState.close(w);
                 else if (k === 1) MacState.minimize(w);
                 else if (k === 2) MacState.snap(w, "max");
@@ -134,7 +147,7 @@ PanelWindow {
                 return;
             }
             const b = Geometry.borderAt(deck.edges, x, y);
-            if (b) MacState.press(b.win, x, y, b.edge);
+            if (b && e.button === Qt.LeftButton) MacState.press(b.win, x, y, b.edge);
         }
         onPositionChanged: e => {
             const x = gx(e), y = gy(e);
@@ -145,12 +158,21 @@ PanelWindow {
         }
         onReleased: MacState.drop()
         onCanceled: { MacState.zone = ""; MacState.drop(); }
-        onDoubleClicked: e => { const w = Geometry.hit(deck.frags, gx(e), gy(e)); if (w && Geometry.light(w, gx(e)) < 0) MacState.snap(w, "max"); }
+        onDoubleClicked: e => { if (e.button !== Qt.LeftButton) return; const w = Geometry.hit(deck.frags, gx(e), gy(e)); if (w && Geometry.light(w, gx(e)) < 0) MacState.snap(w, "max"); }
+    }
+    Mission {
+        id: mission
+        outputName: deck.outputName; area: deck.area
+        whole: deck.covered || (travelling && MacState.travel.fs)
+        head: whole ? 0 : Geometry.BAR   // a barra de cima continua à vista
+        y: head; width: parent.width; height: parent.height - head
+        focus: true
+        Keys.onEscapePressed: MacState.openSpace(0)
     }
     Dock {
         id: dock
-        visible: !deck.covered
-        tucked: deck.tucked
+        visible: !deck.covered || mission.active
+        tucked: deck.tucked && !MacState.mission
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 160
         ghosts: MacState.ghosts

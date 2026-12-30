@@ -13,8 +13,8 @@ Item {
     // quase invisível até a troca, para a textura já estar pronta quando aparecer
     opacity: actor.shown ? actor.fade : 0.004
     scale: actor.zoom
-    x: actor.x - originX
-    y: actor.y - originY - actor.title
+    x: near ? actor.x - originX : -10000   // parada longe: não suja o monitor em que a peça não está
+    y: near ? actor.y - originY - actor.title : 0
     width: actor.w
     height: actor.h + actor.title
     RectangularShadow { anchors.fill: parent; radius: 10; blur: 9; color: "#b0131313" }

@@ -84,3 +84,26 @@ function resized(w, edge, dx, dy, minY) {
     if (edge.includes("b")) h = Math.max(MINH, h + dy);
     return {x: x, y: y, w: ww, h: h};
 }
+// Mission Control: reduz as janelas para caberem todas em area, mantendo mais ou menos a posição de cada uma.
+// Testa cada número de linhas e fica com a maior escala. Devolve {endereço: {x, y, s}}.
+function spread(wins, area) {
+    const G = 36, boxes = wins.map(w => { const t = w.bar ? TITLE : 0; return {a: w.a, w: w.w, h: w.h + t, cx: w.x + w.w / 2, cy: w.y + w.h / 2}; });
+    let best = null;
+    for (let n = 1; n <= boxes.length; n++) {
+        const byY = boxes.slice().sort((p, q) => p.cy - q.cy || p.cx - q.cx), rows = [];
+        for (let i = 0; i < n; i++) rows.push(byY.slice(Math.round(i * byY.length / n), Math.round((i + 1) * byY.length / n)).sort((p, q) => p.cx - q.cx));
+        const tall = rows.map(r => Math.max(...r.map(b => b.h)));
+        const s = Math.min(0.85, (area.h - G * (n - 1)) / tall.reduce((p, q) => p + q, 0), ...rows.map(r => (area.w - G * (r.length - 1)) / r.reduce((p, b) => p + b.w, 0)));
+        if (!best || s > best.s) best = {s: s, rows: rows, tall: tall};
+    }
+    const out = {};
+    if (!best) return out;
+    const s = best.s;
+    let y = area.y + (area.h - best.tall.reduce((p, q) => p + q, 0) * s - G * (best.rows.length - 1)) / 2;
+    best.rows.forEach((r, i) => {
+        let x = area.x + (area.w - r.reduce((p, b) => p + b.w, 0) * s - G * (r.length - 1)) / 2;
+        for (const b of r) { out[b.a] = {x: x, y: y + (best.tall[i] - b.h) * s / 2, s: s}; x += b.w * s + G; }
+        y += best.tall[i] * s + G;
+    });
+    return out;
+}

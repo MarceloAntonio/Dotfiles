@@ -15,7 +15,11 @@ Item {
       property var anim: NumberAnimation { target: e; property: "grow"; duration: 340; easing.type: Easing.InOutCubic
         onFinished: if (e.leaving) { k.entries = k.entries.filter(q => q !== e); e.destroy(400); } }
       function go(v) { anim.stop(); anim.to = v; anim.start(); } } }
+  property string seen: ""
   onItemsChanged: {
+    const text = JSON.stringify(items);
+    if (text === seen) return;   // a lista é refeita a cada movimento de janela
+    seen = text;
     const first = entries.length === 0, now = entries.slice(); let changed = false;
     now.forEach(e => { const it = items.find(i => i.key === e.o.key); if (it) { e.o = it; if (e.leaving) { e.leaving = false; e.go(1); } } else if (!e.leaving) { e.leaving = true; e.go(0); } });
     items.forEach((it, i) => { if (!now.some(e => e.o.key === it.key)) { const e = entryC.createObject(k, {o: it}); { const at = it.w ? now.length : now.findIndex(q => q.o.w); now.splice(at < 0 ? now.length : at, 0, e); } if (first) e.grow = 1; else e.go(1); changed = true; } });
@@ -25,7 +29,11 @@ Item {
   property bool tucked: false
   property real drop: tucked && !over ? 90 : 0
   Behavior on drop { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-  property real mx: -1; property bool over: false
+  property real mx: -1
+  property string menuKey: ""   // item com o menu aberto; o dock fica parado enquanto isso
+  readonly property var menuItem: entries.find(e => e.o.key === menuKey && !e.leaving)?.o ?? null
+  readonly property alias menu: menu
+  readonly property bool over: ma.containsMouse || menuItem !== null
   property real mag: over ? 1 : 0
   Behavior on mag { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
   readonly property var units: { let x = 0; return entries.map(e => { const r = {x: x, w: pitch * e.grow}; x += r.w; return r; }); }
@@ -63,17 +71,31 @@ Item {
         Image { anchors { right: parent.right; bottom: parent.bottom; margins: -3 } width: parent.width * .42; height: width; source: it.o.icon ?? ""; sourceSize: Qt.size(64, 64) } }
       Rectangle { width: 4; height: 4; radius: 2; color: "#ccffffff"; x: (parent.width - 4) / 2; y: parent.height + it.hop + 4
         opacity: it.o.open ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
-      Rectangle { visible: k.hot === it.index; anchors.horizontalCenter: parent.horizontalCenter; y: -34; width: lb.width + 20; height: 25; radius: 8; color: k.tone
+      Rectangle { visible: k.hot === it.index && !k.menuItem; anchors.horizontalCenter: parent.horizontalCenter; y: -34; width: lb.width + 20; height: 25; radius: 8; color: k.tone
         Text { id: lb; anchors.centerIn: parent; text: it.o.name ?? ""; textFormat: Text.PlainText; elide: Text.ElideRight; width: Math.min(implicitWidth, 260); color: "#f5f5f5"; font.family: Shell.Theme.font; font.pixelSize: 12 } }
     } }
   Item { id: area; x: k.pl; width: k.pr - k.pl; height: k.over ? 104 : k.tucked ? 3 : 70; y: k.height - height
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
       function track() { const g = mouseX + area.x, i = k.slots.findIndex(s => g < s.x + s.s + s.g / 2); const n = i < 0 ? k.slots.length - 1 : i, s = k.slots[n], u = k.units[n]; if (s && s.s > 0) k.mx = u.x + u.w * Math.max(0, Math.min(1, (g - s.x + s.g / 2) / (s.s + s.g))); }
-      onEntered: { track(); k.over = true; } onExited: k.over = false
-      onPositionChanged: track()
+      onEntered: if (!k.menuItem) track()
+      onPositionChanged: if (!k.menuItem) track()
       onClicked: e => {
+        if (k.menuItem) { k.menuKey = ""; track(); return; }
         if (k.hot < 0 || k.entries[k.hot].leaving) return;
         const o = k.entries[k.hot].o;
-        if (e.button === Qt.RightButton) k.pinned(o); else if (e.button === Qt.MiddleButton) k.launched(o); else k.picked(o);
+        if (e.button === Qt.RightButton) k.menuKey = o.w || o.launcher ? "" : o.key; else if (e.button === Qt.MiddleButton) k.launched(o); else k.picked(o);
       } } }
+  Rectangle { id: menu
+    readonly property bool open: k.menuItem !== null
+    property bool pinned: false; property real at: 0
+    onOpenChanged: if (open) { pinned = k.menuItem.pinned; at = k.centerOf(k.menuKey); }
+    enabled: open; opacity: open ? 1 : 0; visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: 120 } }
+    width: entry.width + 34; height: 38; radius: 11; color: k.tone
+    x: Math.max(k.pl, Math.min(k.pr - width, at - width / 2)); y: k.height - 104 - height   // encosta na área do mouse do dock
+    Rectangle { anchors.fill: parent; anchors.margins: 5; radius: 7; color: Shell.Theme.accent; opacity: pickMenu.containsMouse ? .28 : 0 }
+    Text { id: entry; anchors.centerIn: parent; color: Shell.Theme.text; font.family: Shell.Theme.font; font.pixelSize: 13
+      text: menu.pinned ? Shell.Theme.tr("Desafixar do dock", "Remove from Dock") : Shell.Theme.tr("Fixar no dock", "Keep in Dock") }
+    MouseArea { id: pickMenu; anchors.fill: parent; hoverEnabled: true; onClicked: { const o = k.menuItem; k.menuKey = ""; if (o) k.pinned(o); } }
+    Timer { interval: 700; running: menu.open && !ma.containsMouse && !pickMenu.containsMouse; onTriggered: k.menuKey = "" } }
 }

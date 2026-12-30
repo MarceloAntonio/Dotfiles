@@ -1,66 +1,78 @@
 # Dotfiles · Hyprland + Quickshell
 
-**Português** · [English](README.en.md)
+Rice for Arch Linux with Hyprland, a glass interface and three themes: **Light**, **Dark** and **Adaptive**. Quickshell provides the bar, control center, notifications, calendar, player and monitor configurator. The screen locker also uses Quickshell, in a separate process.
 
-Rice para Arch Linux com Hyprland, interface de vidro e três temas: **Claro**, **Escuro** e **Adaptativo**. O Quickshell reúne a barra, central de controle, notificações, calendário, player e configurador de monitores. O bloqueador de tela também usa Quickshell, em um processo separado.
-
-| Componente | Implementação |
+| Component | Implementation |
 | --- | --- |
-| Compositor | Hyprland com configuração Lua |
-| Barra, central e notificações | Quickshell |
-| Bloqueio de sessão | Quickshell + PAM; Hyprlock como alternativa |
-| Terminal | Kitty, com tema Adaptativo opcional |
-| Aplicativos e clipboard | Rofi + cliphist |
+| Compositor | Hyprland with Lua configuration |
+| Bar, control center and notifications | Quickshell |
+| Session lock | Quickshell + PAM; Hyprlock as fallback |
+| Terminal | Kitty, with optional Adaptive theme |
+| Applications and clipboard | Rofi + cliphist |
 | Wallpaper | awww |
-| Login | SDDM, com tema Astronaut opcional |
-| Arquivos / navegador / editor | Nautilus / Firefox / Neovim |
-| Informações do sistema | Fastfetch |
+| Login | SDDM, with optional Astronaut theme |
+| Files / browser / editor | Nautilus / Firefox / Neovim |
+| System information | Fastfetch |
 
-A barra usa ícones WhiteSur, indicadores deslizantes e painéis conectados aos botões. O tema Adaptativo extrai cores do wallpaper e sincroniza a interface e o Rofi. No Kitty, a opção Adaptativo gera também as 16 cores ANSI que aparecem nas bolinhas do Fastfetch.
+The bar uses WhiteSur icons, sliding indicators and panels attached to the buttons. The Adaptive theme extracts colors from the wallpaper and syncs the interface and Rofi. In Kitty, the Adaptive option also generates the 16 ANSI colors that appear as the dots in Fastfetch.
 
-## Capturas de tela
+## Screenshots
 
-![Demonstração: janelas soltas, central, troca de tema, calendário, player, launcher e personalização](docs/screenshots/demo.gif)
+![Demo: floating windows, control center, theme switch, calendar, player, launcher and customization](docs/screenshots/demo.gif)
 
-![Janelas soltas com Fastfetch, Neovim e matchyy no tema Mega Banette](docs/screenshots/janelas-soltas.jpg)
+![Floating windows with Fastfetch, Neovim and matchyy in the Mega Banette theme](docs/screenshots/janelas-soltas.jpg)
 
 | | |
 | --- | --- |
-| ![Fastfetch e matchyy no tema Decidueye](docs/screenshots/tema-decidueye.jpg) | ![Fastfetch e matchyy no tema Giratina Shiny](docs/screenshots/tema-giratina.jpg) |
-| Tema Decidueye | Tema Giratina Shiny |
-| ![Central de controle aberta](docs/screenshots/central-de-controle.jpg) | ![Janela Personalizar com os temas do Kitty](docs/screenshots/personalizar.jpg) |
-| Central de controle (`Super + C`) | Personalizar (`Super + W`) |
-| ![Calendário aberto na barra](docs/screenshots/calendario.jpg) | ![Player de música aberto na barra](docs/screenshots/player.jpg) |
-| Calendário (clique no relógio) | Player (clique na música) |
-| ![Launcher de aplicativos no Rofi](docs/screenshots/launcher.jpg) | ![Neovim e matchyy lado a lado em mosaico](docs/screenshots/terminal-neovim-player.jpg) |
-| Launcher (`Super + Espaço`) | Neovim e matchyy em mosaico |
+| ![Fastfetch and matchyy in the Decidueye theme](docs/screenshots/tema-decidueye.jpg) | ![Fastfetch and matchyy in the Giratina Shiny theme](docs/screenshots/tema-giratina.jpg) |
+| Decidueye theme | Giratina Shiny theme |
+| ![Control center open](docs/screenshots/central-de-controle.jpg) | ![Customize window with the Kitty themes](docs/screenshots/personalizar.jpg) |
+| Control center (`Super + C`) | Customize (`Super + W`) |
+| ![Calendar open from the bar](docs/screenshots/calendario.jpg) | ![Music player open from the bar](docs/screenshots/player.jpg) |
+| Calendar (click the clock) | Player (click the music) |
+| ![App launcher in Rofi](docs/screenshots/launcher.jpg) | ![Neovim and matchyy tiled side by side](docs/screenshots/terminal-neovim-player.jpg) |
+| Launcher (`Super + Space`) | Neovim and matchyy tiled |
 
-O player no terminal é o [matchyy](https://github.com/MarceloAntonio/matchyy), instalado à parte.
+The terminal music player is [matchyy](https://github.com/MarceloAntonio/matchyy), installed separately.
 
-O wallpaper padrão, `os-windows-7-arch-linux.jpg`, vem no repositório e é aplicado na primeira instalação.
+### Mac mode (in development)
 
-## Uso rápido
+> [!WARNING]
+> Mac mode is still in development. It works day to day, but expect rough edges and changes.
 
-`Super` é a tecla Windows.
+![Mac mode with free windows, title bars and dock](docs/screenshots/mac-desktop.jpg)
 
-| Ação | Atalho |
+| | |
 | --- | --- |
-| Terminal / aplicativos | `Super + Enter` / `Super + Espaço` |
-| Navegador / arquivos | `Super + B` / `Super + E` |
-| Central de controle | `Super + C` |
-| Personalização (wallpaper, login, Fastfetch, Kitty) | `Super + W` |
-| Configurar monitores | `Super + Shift + D` |
-| Bloquear a sessão | `Super + L` |
-| Screenshot de área para o clipboard | `Super + Shift + S` |
-| Fechar janela / alternar flutuante | `Super + Q` / `Super + Z` |
-| Modo Mac (janelas livres, barrinhas e dock) | `Super + Shift + M` |
-| Ir para workspace / mover janela | `Super + 1…0` / `Super + Shift + 1…0` |
+| ![Mission Control with the open windows spread out and the workspaces on top](docs/screenshots/mac-mission-control.jpg) | ![Window shrinking into the dock with the genie effect](docs/screenshots/mac-genie.jpg) |
+| Mission Control (`Super + Tab`) | Minimize to the dock (`Super + H`) |
 
-Na barra, clique no relógio para abrir o calendário e na música para expandir o player. Clique direito nos números dos workspaces para ver a disposição das janelas. No volume, a roda do mouse ajusta em passos de 5%. O ícone da distro abre a busca de atalhos; clique direito abre os aplicativos no Rofi.
+Free windows with themed title bars, a dock on each monitor, edge snapping and Mission Control. `Super + Shift + M` turns it on and off, and turning it off brings tiling back. See [Mac mode](docs/usage.md#mac-mode).
 
-## Instalação
+The default wallpaper, `os-windows-7-arch-linux.jpg`, is included in the repository and applied on the first installation.
 
-Estas configurações exigem **Hyprland com suporte a Lua** e aos comandos usados pelo configurador de monitores, além de **Quickshell 0.3.2 ou compatível**. Elas não são uma configuração para versões antigas do Hyprland baseadas somente em `hyprland.conf`.
+## Quick start
+
+`Super` is the Windows key.
+
+| Action | Shortcut |
+| --- | --- |
+| Terminal / applications | `Super + Enter` / `Super + Space` |
+| Browser / files | `Super + B` / `Super + E` |
+| Control center | `Super + C` |
+| Customization (wallpaper, login, Fastfetch, Kitty) | `Super + W` |
+| Configure monitors | `Super + Shift + D` |
+| Lock the session | `Super + L` |
+| Area screenshot to clipboard | `Super + Shift + S` |
+| Close window / toggle floating | `Super + Q` / `Super + Z` |
+| Mac mode, in development (free windows, title bars and dock) | `Super + Shift + M` |
+| Go to workspace / move window | `Super + 1…0` / `Super + Shift + 1…0` |
+
+On the bar, click the clock to open the calendar and the music widget to expand the player. Right-click the workspace numbers to see the window layout. On the volume control, the mouse wheel adjusts in 5% steps. The distro icon opens the shortcut search; right-click opens applications in Rofi.
+
+## Installation
+
+These settings require **Hyprland with Lua support** and the commands used by the monitor configurator, plus **Quickshell 0.3.2 or compatible**. They are not a configuration for old versions of Hyprland based only on `hyprland.conf`.
 
 ```sh
 git clone https://github.com/MarceloAntonio/Dotfiles.git
@@ -69,25 +81,25 @@ cd Dotfiles
 ./install.sh
 ```
 
-Execute como usuário normal: o instalador solicita `sudo` quando precisa instalar pacotes ou configurar serviços do sistema. Leia o [guia de instalação e migração](docs/migracao.md) antes de aplicar em uma sessão existente. O wallpaper padrão vem junto; a coleção completa fica no repositório separado [wallpapers_dotfile](https://github.com/MarceloAntonio/wallpapers_dotfile).
+Run as a regular user: the installer asks for `sudo` when it needs to install packages or configure system services. Read the [installation and migration guide](docs/migration.md) before applying it to an existing session. The default wallpaper comes with the repository; the full collection is in the separate repository [wallpapers_dotfile](https://github.com/MarceloAntonio/wallpapers_dotfile).
 
-O instalador usa pacotes do Arch e instala as configurações e comandos deste repositório. Waybar, SwayNC e Pulsar deixaram de fazer parte da interface. Hyprlock continua disponível como alternativa de bloqueio, mas pode ser removido: o bloqueador usa a política PAM `login` do sistema.
+The installer uses Arch packages and installs the configurations and commands from this repository. Waybar, SwayNC and Pulsar are no longer part of the interface. Hyprlock remains available as an alternative lock but can be removed: the locker uses the system's `login` PAM policy.
 
-## O que está incluído
+## What's included
 
-- **Idioma:** o sistema vem em inglês (`en_US.UTF-8`); troque para Português em Central → Geral. A escolha muda o locale do sistema (`pt_BR.UTF-8` ou `en_US.UTF-8`) e traduz a interface na hora; os outros aplicativos mudam no próximo login.
-- **Central:** áudio por aplicativo, escolha de saída/entrada, Wi-Fi, Bluetooth, brilho, bateria e perfis de energia.
-- **Notificações:** popups, histórico da sessão, ações ao clicar e Não perturbe.
-- **Calendário e música:** navegação por teclado, capa, controles, player horizontal e barras que reagem ao áudio.
-- **Personalização:** wallpaper, fundo do SDDM, logo do Fastfetch e temas do Kitty; duplo clique aplica.
-- **Monitores:** posição por arraste, resolução, Hz, escala e preferência principal; prévia de 20 segundos com reversão automática.
-- **Bloqueio:** wallpaper, relógio, campo de senha discreto, autenticação PAM e integração com suspensão.
+- **Language:** the system ships in English (`en_US.UTF-8`); switch to Português under Control center → General. The choice changes the system locale (`pt_BR.UTF-8` or `en_US.UTF-8`) and translates the interface immediately; other applications change on the next login.
+- **Control center:** per-application audio, output/input selection, Wi-Fi, Bluetooth, brightness, battery and power profiles.
+- **Notifications:** popups, session history, click actions and Do not disturb.
+- **Calendar and music:** keyboard navigation, cover art, controls, horizontal player and bars that react to audio.
+- **Customization:** wallpaper, SDDM background, Fastfetch logo and Kitty themes; double-click applies.
+- **Monitors:** drag-to-position, resolution, Hz, scale and primary preference; 20-second preview with automatic revert.
+- **Lock:** wallpaper, clock, discreet password field, PAM authentication and suspend integration.
 
-O configurador de monitores tem testes isolados de validação e reversão. O bloqueador foi carregado em prévia e com bloqueio desativado para validação; autenticação real, suspensão/retomada e conexão de monitores durante o bloqueio precisam de verificação interativa na máquina de destino.
+The monitor configurator has isolated validation and revert tests. The locker was loaded in preview and with locking disabled for validation; real authentication, suspend/resume and monitor connection during lock need interactive verification on the target machine.
 
-Mais detalhes em [uso da interface](docs/uso.md), [arquitetura e diagnóstico](docs/arquitetura.md) e [instalação e migração](docs/migracao.md).
+More details in [interface usage](docs/usage.md), [architecture and diagnostics](docs/architecture.md) and [installation and migration](docs/migration.md).
 
-## Referências
+## References
 
 - [ViegPhunt/Dotfile](https://github.com/ViegPhunt/Dotfile)
 - [SDDM Astronaut Theme](https://github.com/Keyitdev/sddm-astronaut-theme)

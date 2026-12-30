@@ -10,6 +10,7 @@ import "../personalize" as Personalize
 Scope {
     id: root
     property bool overviewOpened: false
+    property var spaceHook: null    // o modo Mac anima a troca de workspace por conta própria
     property string overviewScreen: ""
     property bool commandsOpened: false
     property string commandsScreen: ""
@@ -85,6 +86,7 @@ Scope {
     function activateWorkspace(name, id) {
         if (!workspaceIds(name).includes(id)) return;
         closePanels();
+        if (spaceHook) { spaceHook(id); return; }
         Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({ workspace = " + id + " })" : "workspace " + id);
     }
     function iconName(toplevel) {

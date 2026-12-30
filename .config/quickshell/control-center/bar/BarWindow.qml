@@ -12,7 +12,7 @@ PanelWindow {
     id: bar
     required property string outputName
     readonly property var monitor: BarState.monitor(outputName)
-    readonly property var windows: BarState.tasks(outputName)
+    readonly property var windows: Mac.MacState.enabled ? [] : BarState.tasks(outputName)   // no modo Mac quem mostra os apps é o dock
     readonly property var nativeWindows: ToplevelManager.toplevels.values
     readonly property real workspaceExtent: workspacePill.width
     readonly property real taskExtent: tasksPill.width
@@ -100,7 +100,7 @@ PanelWindow {
         Pill {
             id: tasksPill
             property real chromeWidth: bar.windows.length > 0 ? 8 : 0
-            visible: !Mac.MacState.enabled && (taskStrip.implicitWidth > 0.05 || bar.windows.length > 0)
+            visible: taskStrip.implicitWidth > 0.05 || bar.windows.length > 0
             opacity: Math.min(1, width / 20)
             implicitWidth: Math.min(taskStrip.implicitWidth + chromeWidth, Math.max(0, bar.width / 2 - clockPill.width / 2 - archPill.width - workspacePill.width - 52))
             clip: true

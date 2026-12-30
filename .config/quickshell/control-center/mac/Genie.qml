@@ -7,7 +7,6 @@ Item {
   property var w; property var source; property int bh;
   property point goal
   property real p: 0            // gênio: 0 = janela, 1 = dock
-  property real slow: 1
   property string mode: "wait"  // wait | genie | close
   readonly property int n: 110
   readonly property real fullH: w.h + bh
@@ -25,10 +24,10 @@ Item {
   function minimize() { mode = "genie"; strips.opacity = 1; anim.from = 0; anim.to = 1; anim.restart(); }
   function restore() { mode = "genie"; anim.from = 1; anim.to = 0; anim.restart(); }
   function vanish() { mode = "close"; strips.opacity = 1; closing.restart(); }
-  NumberAnimation { id: anim; target: g; property: "p"; duration: 520 * g.slow; easing.type: Easing.InOutSine; onFinished: g.done() }
+  NumberAnimation { id: anim; target: g; property: "p"; duration: 520; easing.type: Easing.InOutSine; onFinished: g.done() }
   ParallelAnimation { id: closing; onFinished: g.done()
-    NumberAnimation { target: strips; property: "scale"; to: 0.92; duration: 170 * g.slow; easing.type: Easing.OutCubic }
-    NumberAnimation { target: strips; property: "opacity"; to: 0; duration: 170 * g.slow } }
+    NumberAnimation { target: strips; property: "scale"; to: 0.92; duration: 170; easing.type: Easing.OutCubic }
+    NumberAnimation { target: strips; property: "opacity"; to: 0; duration: 170 } }
   ClippingRectangle { id: photo; radius: 10; color: "transparent"; width: g.w.w; height: g.fullH; opacity: 1; z: -1; x: g.w.x; y: g.top0
     TitleBar { visible: g.bh > 0; width: parent.width; square: true; text: g.w.t; focused: true }
     ScreencopyView { id: cap; y: g.bh; width: g.w.w; height: g.w.h; captureSource: g.source; live: false

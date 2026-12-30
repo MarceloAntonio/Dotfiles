@@ -1,3 +1,5 @@
+//@ pragma Env QSG_USE_SIMPLE_ANIMATION_DRIVER=1
+// ^ animações pelo tempo real: o driver padrão conta 1/60 s por quadro e acelera tudo no monitor de 144 Hz
 import Quickshell
 import "personalize" as Personalize
 import "monitors" as Monitors

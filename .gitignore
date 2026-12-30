@@ -18,3 +18,8 @@ __pycache__/
 .config/hypr/scripts/lock-music.sh
 .config/rofi/themes/menu.rasi
 .config/rofi/themes/rofi-wallpaper-selector.rasi
+# Working notes and plans from AI assistants
+docs/superpowers/
+.superpowers/
+.claude/
+CLAUDE.local.md
