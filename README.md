@@ -20,14 +20,22 @@ A barra usa ícones WhiteSur, indicadores deslizantes e painéis conectados aos 
 
 ## Capturas de tela
 
-![Central de controle aberta ao lado do Kitty com Fastfetch](docs/screenshots/central-de-controle.jpg)
+![Demonstração: janelas soltas, central, troca de tema, calendário, player, launcher e personalização](docs/screenshots/demo.gif)
+
+![Janelas soltas com Fastfetch, Neovim e matchyy no tema Mega Banette](docs/screenshots/janelas-soltas.jpg)
 
 | | |
 | --- | --- |
-| ![Launcher de aplicativos no Rofi](docs/screenshots/launcher.jpg) | ![Janela Personalizar com os temas do Kitty](docs/screenshots/personalizar.jpg) |
-| Launcher (`Super + Espaço`) | Personalizar (`Super + W`) |
+| ![Fastfetch e matchyy no tema Decidueye](docs/screenshots/tema-decidueye.jpg) | ![Fastfetch e matchyy no tema Giratina Shiny](docs/screenshots/tema-giratina.jpg) |
+| Tema Decidueye | Tema Giratina Shiny |
+| ![Central de controle aberta](docs/screenshots/central-de-controle.jpg) | ![Janela Personalizar com os temas do Kitty](docs/screenshots/personalizar.jpg) |
+| Central de controle (`Super + C`) | Personalizar (`Super + W`) |
+| ![Calendário aberto na barra](docs/screenshots/calendario.jpg) | ![Player de música aberto na barra](docs/screenshots/player.jpg) |
+| Calendário (clique no relógio) | Player (clique na música) |
+| ![Launcher de aplicativos no Rofi](docs/screenshots/launcher.jpg) | ![Neovim e matchyy lado a lado em mosaico](docs/screenshots/terminal-neovim-player.jpg) |
+| Launcher (`Super + Espaço`) | Neovim e matchyy em mosaico |
 
-![Kitty com Fastfetch, Neovim e o player de música](docs/screenshots/terminal-neovim-player.jpg)
+O player no terminal é o [matchyy](https://github.com/MarceloAntonio/matchyy), instalado à parte.
 
 O wallpaper padrão, `os-windows-7-arch-linux.jpg`, vem no repositório e é aplicado na primeira instalação.
 

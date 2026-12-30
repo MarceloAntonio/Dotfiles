@@ -20,14 +20,22 @@ The bar uses WhiteSur icons, sliding indicators and panels attached to the butto
 
 ## Screenshots
 
-![Control center open next to Kitty with Fastfetch](docs/screenshots/central-de-controle.jpg)
+![Demo: floating windows, control center, theme switch, calendar, player, launcher and customization](docs/screenshots/demo.gif)
+
+![Floating windows with Fastfetch, Neovim and matchyy in the Mega Banette theme](docs/screenshots/janelas-soltas.jpg)
 
 | | |
 | --- | --- |
-| ![App launcher in Rofi](docs/screenshots/launcher.jpg) | ![Customize window with the Kitty themes](docs/screenshots/personalizar.jpg) |
-| Launcher (`Super + Space`) | Customize (`Super + W`) |
+| ![Fastfetch and matchyy in the Decidueye theme](docs/screenshots/tema-decidueye.jpg) | ![Fastfetch and matchyy in the Giratina Shiny theme](docs/screenshots/tema-giratina.jpg) |
+| Decidueye theme | Giratina Shiny theme |
+| ![Control center open](docs/screenshots/central-de-controle.jpg) | ![Customize window with the Kitty themes](docs/screenshots/personalizar.jpg) |
+| Control center (`Super + C`) | Customize (`Super + W`) |
+| ![Calendar open from the bar](docs/screenshots/calendario.jpg) | ![Music player open from the bar](docs/screenshots/player.jpg) |
+| Calendar (click the clock) | Player (click the music) |
+| ![App launcher in Rofi](docs/screenshots/launcher.jpg) | ![Neovim and matchyy tiled side by side](docs/screenshots/terminal-neovim-player.jpg) |
+| Launcher (`Super + Space`) | Neovim and matchyy tiled |
 
-![Kitty with Fastfetch, Neovim and the music player](docs/screenshots/terminal-neovim-player.jpg)
+The terminal music player is [matchyy](https://github.com/MarceloAntonio/matchyy), installed separately.
 
 The default wallpaper, `os-windows-7-arch-linux.jpg`, is included in the repository and applied on the first installation.
 
